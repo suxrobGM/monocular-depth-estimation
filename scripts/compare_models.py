@@ -20,6 +20,7 @@ from datetime import datetime
 
 import torch
 import torchvision.transforms.functional as TF
+from PIL import Image
 from rich import print
 from rich.console import Console
 from rich.table import Table
@@ -77,7 +78,7 @@ def evaluate_lightdepth(
 
 def evaluate_depth_anything_v2(
     model,
-    image_processor,
+    image_processor: AutoImageProcessor,
     dataloader: DataLoader,
     device: torch.device,
     img_size: tuple[int, int],
@@ -101,7 +102,7 @@ def evaluate_depth_anything_v2(
 
             # Convert batch of tensors to list of PIL images for Depth Anything V2
             # Need to denormalize first since images are normalized with ImageNet stats
-            pil_images = []
+            pil_images: list[Image.Image] = []
             for i in range(batch_size):
                 img = images[i].cpu()
                 denorm_img = denormalize_image(img)
@@ -182,7 +183,8 @@ def create_comparison_table(
 
 
 def denormalize_image(tensor: torch.Tensor) -> torch.Tensor:
-    """Denormalize image tensor from ImageNet normalization.
+    """
+    Denormalize image tensor from ImageNet normalization.
 
     Args:
         tensor: Normalized image tensor (C, H, W)
@@ -239,7 +241,7 @@ def visualize_comparison(
 
                 # Denormalize image for visualization and Depth Anything V2
                 denorm_img = denormalize_image(images[i].cpu())
-                pil_img = TF.to_pil_image(denorm_img)
+                pil_img: Image.Image = TF.to_pil_image(denorm_img)
 
                 # Depth Anything V2 prediction
                 dav2_inputs = dav2_processor(images=pil_img, return_tensors="pt")
